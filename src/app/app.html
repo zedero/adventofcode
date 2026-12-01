@@ -1,6 +1,12 @@
 <nav>
+  <a routerLink="" routerLinkActive="active" class="home"><span class="material-symbols-outlined">
+home
+</span></a>
   <a routerLink="/1" routerLinkActive="active">dag 1</a>
   <a routerLink="/2" routerLinkActive="active">dag 2</a>
 </nav>
 
 <router-outlet/>
+<div class="loader" [style.display]="api.loaderVisible() ? 'block' : 'none'">
+  <span class="material-symbols-outlined">progress_activity</span>
+</div>

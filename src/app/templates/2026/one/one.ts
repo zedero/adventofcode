@@ -49,6 +49,7 @@ export class One {
         this.part2(data);
         const end2 = performance.now();
         this.renderTimePart2.set(end2 - start2);
+        this.apiService.loaderVisible.set(false);
       });
   }
   part1(data: number[]) {
