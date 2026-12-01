@@ -1,0 +1,17 @@
+nav {
+  display: flex;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid greenyellow;
+
+  a {
+    color: greenyellow;
+    font-size: 2rem;
+
+    &.active {
+      font-weight: bold;
+      color: white;
+    }
+  }
+}
