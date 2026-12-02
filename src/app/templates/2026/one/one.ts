@@ -8,10 +8,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   imports: [],
   template: `
     <b>Day 1 - Part 1</b>
-    <div>{{ day1Part1Solution() }}</div>
+    <div>{{ solutionPart1() }}</div>
     <br />
     <b>Day 1 - Part 2</b>
-    <div>{{ day1Part2Solution() }}</div>
+    <div>{{ solutionPart2() }}</div>
     <br />
     <b>Render Time</b>
     <div>Part 1: {{ renderTimePart1() }}ms</div>
@@ -22,8 +22,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class One {
   private apiService = inject(Api);
 
-  day1Part1Solution = signal<number | null>(null);
-  day1Part2Solution = signal<number | null>(null);
+  solutionPart1 = signal<number | null>(null);
+  solutionPart2 = signal<number | null>(null);
   renderTimePart1 = signal<number | null>(null);
   renderTimePart2 = signal<number | null>(null);
 
@@ -55,13 +55,13 @@ export class One {
   part1(data: number[]) {
     const numberPresentMap = this.processData(data);
     const resultSorted = [...numberPresentMap.entries()].sort((a, b) => b[1] - a[1]);
-    this.day1Part1Solution.set(resultSorted[0][0] * resultSorted[1][0] * resultSorted[2][0]);
+    this.solutionPart1.set(resultSorted[0][0] * resultSorted[1][0] * resultSorted[2][0]);
   }
 
   part2(data: number[]) {
     const numberPresentMap = this.processData(data);
     const resultSortedRev = [...numberPresentMap.entries()].sort((a, b) => a[1] - b[1]);
-    this.day1Part2Solution.set(
+    this.solutionPart2.set(
       resultSortedRev[0][0] * resultSortedRev[1][0] * resultSortedRev[2][0],
     );
   }

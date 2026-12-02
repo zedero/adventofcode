@@ -10,7 +10,7 @@ export class Api {
   private httpClient = inject(HttpClient);
   public loaderVisible = signal(false);
 
-  getInput(day: number, part = 1): Observable<string> {
+  getInput(day: number): Observable<string> {
     this.loaderVisible.set(true);
     return this.httpClient
       .get(`/aoc-api/2026/day/${day}/input`, { responseType: 'text' })
