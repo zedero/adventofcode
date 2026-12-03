@@ -36,13 +36,6 @@ export class Three {
       .pipe(
         takeUntilDestroyed(),
         map((text) =>
-          //           `#######
-          // #######
-          // #######
-          // #######
-          // #######
-          // #######
-          // #######`
           text
             .split('\n')
             .filter((line) => line.trim() !== '')
@@ -50,7 +43,6 @@ export class Three {
         ),
       )
       .subscribe((data) => {
-        console.log(data);
         const start = performance.now();
         this.part1(data);
         const end = performance.now();
@@ -101,7 +93,6 @@ export class Three {
         }
       }
     });
-    console.log(edges);
     return edges;
   }
 
