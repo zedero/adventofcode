@@ -47,15 +47,26 @@ export class Three {
         this.part1(data);
         const end = performance.now();
         this.renderTimePart1.set(end - start);
+
+        const start2 = performance.now();
+        this.part2(data);
+        const end2 = performance.now();
+        this.renderTimePart2.set(end2 - start2);
         this.apiService.loaderVisible.set(false);
       });
   }
   part1(data: string[][]) {
-    let squareCounter = 0;
     const vertexes = this.findVertexes(data);
-    const edges = this.findEdges(data, vertexes);
+    const edges = this.findStraightEdges(data, vertexes);
     const squares = this.findSquares(data, edges);
     this.solutionPart1.set(squares);
+  }
+
+  part2(data: string[][]) {
+    const vertexes = this.findVertexes(data);
+    const edges = this.findStraightEdges(data, vertexes);
+    const squares = this.findSquares(data, edges);
+    this.solutionPart2.set(null);
   }
 
   findVertexes(data: string[][]) {
@@ -71,7 +82,7 @@ export class Three {
     return vertexes;
   }
 
-  findEdges(data: string[][], vertexes: Vertex[]) {
+  findStraightEdges(data: string[][], vertexes: Vertex[]) {
     const edges: Edge[] = [];
     vertexes.forEach(({ rowIndex, cellIndex }) => {
       for (let i = cellIndex + 1; i < data[rowIndex].length; i++) {
@@ -94,23 +105,7 @@ export class Three {
       if (data[pos][from.cellIndex] === '#' && data[pos][to.cellIndex] === '#') {
         squaresCounted++;
       }
-
-      // console.log('Row diff:', rowDiff, 'Col diff:', colDiff);
-      // for (let i = from.rowIndex + 1; i < data.length; i++) {
-      //   if (data[i][from.cellIndex] === '#' && data[i][to.cellIndex] === '#') {
-      //     console.log('Square found at:', from.rowIndex, from.cellIndex, 'to:', i, to.cellIndex);
-      //     this.counter++;
-      //   }
-      // }
     });
     return squaresCounted;
-  }
-
-  part2(data: string[][]) {
-    this.solutionPart2.set(null);
-  }
-
-  processData(data: number[]) {
-    return null;
   }
 }
