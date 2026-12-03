@@ -3,8 +3,8 @@ import { Api } from '../../../services/api';
 import { map } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-type Vertex = { rowIndex: number, cellIndex: number };
-type Edge = { from: Vertex, to: Vertex };
+type Vertex = { rowIndex: number; cellIndex: number };
+type Edge = { from: Vertex; to: Vertex };
 
 @Component({
   selector: 'app-three',
@@ -29,7 +29,6 @@ export class Three {
   solutionPart2 = signal<number | null>(null);
   renderTimePart1 = signal<number | null>(null);
   renderTimePart2 = signal<number | null>(null);
-  counter = 0;
 
   constructor() {
     this.apiService
@@ -37,12 +36,7 @@ export class Three {
       .pipe(
         takeUntilDestroyed(),
         map((text) =>
-          `#.#.#
-.....
-#.#.#
-.....
-#.#.#`
-
+          text
             .split('\n')
             .filter((line) => line.trim() !== '')
             .map((str) => str.split('')),
@@ -53,22 +47,15 @@ export class Three {
         this.part1(data);
         const end = performance.now();
         this.renderTimePart1.set(end - start);
-        //
-        // const start2 = performance.now();
-        // this.part2(data);
-        // const end2 = performance.now();
-        // this.renderTimePart2.set(end2 - start2);
-        // this.apiService.loaderVisible.set(false);
+        this.apiService.loaderVisible.set(false);
       });
   }
   part1(data: string[][]) {
-    console.log(data)
     let squareCounter = 0;
     const vertexes = this.findVertexes(data);
     const edges = this.findEdges(data, vertexes);
     const squares = this.findSquares(data, edges);
-    console.log(this.counter);
-    this.solutionPart1.set(squareCounter);
+    this.solutionPart1.set(squares);
   }
 
   findVertexes(data: string[][]) {
@@ -87,10 +74,9 @@ export class Three {
   findEdges(data: string[][], vertexes: Vertex[]) {
     const edges: Edge[] = [];
     vertexes.forEach(({ rowIndex, cellIndex }) => {
-      for (let i = cellIndex+1; i < data[rowIndex].length; i++) {
+      for (let i = cellIndex + 1; i < data[rowIndex].length; i++) {
         if (data[rowIndex][i] === '#') {
           edges.push({ from: { rowIndex, cellIndex }, to: { rowIndex, cellIndex: i } });
-          console.log('Edge found at. From:',rowIndex, cellIndex,'to:', rowIndex, i);
         }
       }
     });
@@ -98,11 +84,15 @@ export class Three {
   }
 
   findSquares(data: string[][], edges: Edge[]) {
+    let squaresCounted = 0;
     edges.forEach(({ from, to }) => {
       const colDiff = to.cellIndex - from.cellIndex;
       const pos = from.rowIndex + colDiff;
+      if (pos >= data.length) {
+        return;
+      }
       if (data[pos][from.cellIndex] === '#' && data[pos][to.cellIndex] === '#') {
-        this.counter++;
+        squaresCounted++;
       }
 
       // console.log('Row diff:', rowDiff, 'Col diff:', colDiff);
@@ -112,7 +102,8 @@ export class Three {
       //     this.counter++;
       //   }
       // }
-    })
+    });
+    return squaresCounted;
   }
 
   part2(data: string[][]) {
