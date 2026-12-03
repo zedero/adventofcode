@@ -36,6 +36,13 @@ export class Three {
       .pipe(
         takeUntilDestroyed(),
         map((text) =>
+          //           `#..#..#
+          // .......
+          // .......
+          // #..#..#
+          // .......
+          // .......
+          // #..#..#`
           text
             .split('\n')
             .filter((line) => line.trim() !== '')
@@ -43,6 +50,7 @@ export class Three {
         ),
       )
       .subscribe((data) => {
+        console.log(data);
         const start = performance.now();
         this.part1(data);
         const end = performance.now();
@@ -57,37 +65,54 @@ export class Three {
   }
   part1(data: string[][]) {
     const vertexes = this.findVertexes(data);
-    const edges = this.findStraightEdges(data, vertexes);
+    const edges = this.findStraightEdges(vertexes);
     const squares = this.findSquares(data, edges);
     this.solutionPart1.set(squares);
   }
 
   part2(data: string[][]) {
     const vertexes = this.findVertexes(data);
-    const edges = this.findStraightEdges(data, vertexes);
+    const edges = this.findAllEdges(vertexes);
     const squares = this.findSquares(data, edges);
-    this.solutionPart2.set(null);
+    this.solutionPart2.set(squares);
   }
 
   findVertexes(data: string[][]) {
     const vertexes: Vertex[] = [];
     data.forEach((row, rowIndex) => {
       row.forEach((cell, cellIndex) => {
-        if (cell !== '#') {
-          return;
+        if (cell === '#') {
+          vertexes.push({ rowIndex, cellIndex });
         }
-        vertexes.push({ rowIndex, cellIndex });
       });
     });
     return vertexes;
   }
 
-  findStraightEdges(data: string[][], vertexes: Vertex[]) {
+  findStraightEdges(vertexes: Vertex[]) {
     const edges: Edge[] = [];
-    vertexes.forEach(({ rowIndex, cellIndex }) => {
-      for (let i = cellIndex + 1; i < data[rowIndex].length; i++) {
-        if (data[rowIndex][i] === '#') {
-          edges.push({ from: { rowIndex, cellIndex }, to: { rowIndex, cellIndex: i } });
+    vertexes.forEach(({ rowIndex, cellIndex }, index) => {
+      for (let i = index + 1; i < vertexes.length; i++) {
+        if (rowIndex === vertexes[i].rowIndex) {
+          edges.push({
+            from: { rowIndex, cellIndex },
+            to: { rowIndex, cellIndex: vertexes[i].cellIndex },
+          });
+        }
+      }
+    });
+    return edges;
+  }
+
+  findAllEdges(vertexes: Vertex[]) {
+    const edges: Edge[] = [];
+    vertexes.forEach(({ rowIndex, cellIndex }, index) => {
+      for (let i = index + 1; i < vertexes.length; i++) {
+        if (rowIndex === vertexes[i].rowIndex) {
+          edges.push({
+            from: { rowIndex, cellIndex },
+            to: { rowIndex, cellIndex: vertexes[i].cellIndex },
+          });
         }
       }
     });
