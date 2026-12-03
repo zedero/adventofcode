@@ -36,13 +36,13 @@ export class Three {
       .pipe(
         takeUntilDestroyed(),
         map((text) =>
-          //           `#..#..#
-          // .......
-          // .......
-          // #..#..#
-          // .......
-          // .......
-          // #..#..#`
+          //           `#######
+          // #######
+          // #######
+          // #######
+          // #######
+          // #######
+          // #######`
           text
             .split('\n')
             .filter((line) => line.trim() !== '')
@@ -101,6 +101,7 @@ export class Three {
         }
       }
     });
+    console.log(edges);
     return edges;
   }
 
@@ -108,29 +109,57 @@ export class Three {
     const edges: Edge[] = [];
     vertexes.forEach(({ rowIndex, cellIndex }, index) => {
       for (let i = index + 1; i < vertexes.length; i++) {
-        if (rowIndex === vertexes[i].rowIndex) {
-          edges.push({
-            from: { rowIndex, cellIndex },
-            to: { rowIndex, cellIndex: vertexes[i].cellIndex },
-          });
-        }
+        edges.push({
+          from: { rowIndex, cellIndex },
+          to: { rowIndex: vertexes[i].rowIndex, cellIndex: vertexes[i].cellIndex },
+        });
       }
     });
     return edges;
   }
 
-  findSquares(data: string[][], edges: Edge[]) {
-    let squaresCounted = 0;
+  findSquaresOld(data: string[][], edges: Edge[]) {
+    const squareSet = new Set<string>();
     edges.forEach(({ from, to }) => {
       const colDiff = to.cellIndex - from.cellIndex;
       const pos = from.rowIndex + colDiff;
-      if (pos >= data.length) {
+      if (pos >= data.length || pos < 0) {
         return;
       }
       if (data[pos][from.cellIndex] === '#' && data[pos][to.cellIndex] === '#') {
-        squaresCounted++;
+        squareSet.add(`${from.rowIndex},${from.cellIndex},${to.cellIndex}`);
       }
     });
-    return squaresCounted;
+    return squareSet.size;
+  }
+
+  findSquares(data: string[][], edges: Edge[]) {
+    const squareSet = new Set<string>();
+    edges.forEach(({ from, to }) => {
+      const colDiff = to.cellIndex - from.cellIndex;
+      const rowDiff = to.rowIndex - from.rowIndex;
+      for (const sign of [1, -1]) {
+        const dr = -colDiff * sign;
+        const dc = rowDiff * sign;
+        const r1 = from.rowIndex + dr;
+        const c1 = from.cellIndex + dc;
+        const r2 = to.rowIndex + dr;
+        const c2 = to.cellIndex + dc;
+
+        if (data[r1]?.[c1] === '#' && data[r2]?.[c2] === '#') {
+          const key = [
+            [from.rowIndex, from.cellIndex],
+            [to.rowIndex, to.cellIndex],
+            [r1, c1],
+            [r2, c2],
+          ]
+            .map((p) => p.join(','))
+            .sort()
+            .join('|');
+          squareSet.add(key);
+        }
+      }
+    });
+    return squareSet.size;
   }
 }
